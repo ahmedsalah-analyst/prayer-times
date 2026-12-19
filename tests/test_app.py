@@ -37,9 +37,26 @@ def env(tmp_path):
     return tmp_path / "cache.json", QSettings(str(tmp_path / "s.ini"), QSettings.IniFormat)
 
 
-def window(env, fetch=online):
+class FakePlayer:
+    def __init__(self):
+        self.played, self.on = [], False
+
+    def play(self, path):
+        self.played.append(Path(path).name)
+        self.on = True
+        return True
+
+    def playing(self):
+        return self.on
+
+    def stop(self):
+        self.on = False
+
+
+def window(env, fetch=online, clock=None, player=None):
     cache, settings = env
-    w = ui.PrayerWindow(fetch=fetch, cache_file=cache, settings=settings, autostart=False)
+    w = ui.PrayerWindow(fetch=fetch, cache_file=cache, settings=settings, autostart=False, tray=False,
+                        player=player or FakePlayer(), clock=clock)
     w.refresh(sync=True)
     return w
 
@@ -91,3 +108,59 @@ def test_offline_with_nothing_saved_does_not_crash(env):
 
 def test_selftest():
     assert ui.selftest() == 0
+
+
+def fixed_clock(hour, minute, second=0):
+    def clock(data):
+        n = city_now(None)
+        return n.replace(hour=hour, minute=minute, second=second, microsecond=0)
+    return clock
+
+
+def test_adhan_plays_once_at_prayer_time(env):
+    player = FakePlayer()
+    w = window(env, clock=fixed_clock(23, 56, 10), player=player)          # العصر في البيانات المزيفة 23:56
+    w._tick()
+    w._tick()
+    assert player.played == ["adhan.mp3"]                                   # مرة واحدة بس
+    assert not w.adhan_box.isHidden() and "العصر" in w.adhan_lbl.text()
+    w.stop_adhan()
+    assert w.adhan_box.isHidden() and not player.on
+
+
+def test_no_adhan_when_turned_off(env):
+    player = FakePlayer()
+    cache, settings = env
+    settings.setValue("adhan_on", False)
+    w = window(env, clock=fixed_clock(23, 56, 10), player=player)
+    w._tick()
+    assert player.played == []
+
+
+def test_banner_hides_when_the_adhan_ends(env):
+    player = FakePlayer()
+    w = window(env, clock=fixed_clock(23, 56, 10), player=player)
+    w._tick()
+    player.on = False                                                       # الصوت خلص لوحده
+    w._tick()
+    assert w.adhan_box.isHidden()
+
+
+def test_chosen_sound_and_fallback(env, tmp_path):
+    player = FakePlayer()
+    cache, settings = env
+    mine = tmp_path / "my_adhan.mp3"
+    mine.write_bytes(b"x")
+    settings.setValue("adhan_file", str(mine))
+    w = window(env, player=player)
+    w.play_adhan(test=True)
+    assert player.played == ["my_adhan.mp3"]
+
+
+def test_settings_dialog_saves_adhan_choice(env):
+    w = window(env)
+    d = ui.SettingsDialog(w)
+    d.adhan.setChecked(False)
+    d.startup.setChecked(ui.system.startup_enabled())                       # مش بنغيّر الريجستري في الاختبار
+    d._save()
+    assert w.adhan_on is False

@@ -6,7 +6,8 @@ from PyInstaller.utils.hooks import collect_data_files
 a = Analysis(
     ["run_app.py"],
     pathex=["."],
-    datas=[("assets/icon.png", "assets")] + collect_data_files("tzdata"),     # المناطق الزمنية (zoneinfo على ويندوز)
+    datas=[("assets/icon.png", "assets"), ("assets/adhan.mp3", "assets")]
+          + collect_data_files("tzdata"),                                     # المناطق الزمنية (zoneinfo على ويندوز)
     hiddenimports=["tzdata"],
     excludes=["tkinter", "matplotlib", "PIL", "pytest", "IPython", "numpy", "pandas", "sqlite3",
               "PySide6.QtNetwork", "PySide6.QtQml", "PySide6.QtQuick", "PySide6.QtPdf", "PySide6.QtSvg",

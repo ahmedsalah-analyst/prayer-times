@@ -2,3 +2,7 @@
 pytest==9.2.0
 pyinstaller==6.22.3
 pillow==13.0.0
+# لتحويل صوت الأذان بس (tools/make_adhan.py)
+soundfile
+numpy
+lameenc

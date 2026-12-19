@@ -138,3 +138,13 @@ def test_other_formats():
     assert core.fmt_left(dt.timedelta(seconds=-5)) == "00:00:00"
     assert core.fmt_stamp("2026-12-19T17:05") == "19 ديسمبر 5:05 م" and core.fmt_stamp("") == ""
     assert core.fmt_date(dt.date(2026, 12, 19), "10 رجب 1448") == "السبت 19 ديسمبر 2026  ·  10 رجب 1448"
+
+
+def test_due_prayer_window(dec):
+    assert core.due_prayer(dec, at(2026, 12, 19, 14, 37))[0] == "Asr"              # أول ما الوقت يدخل
+    assert core.due_prayer(dec, at(2026, 12, 19, 14, 38))[0] == "Asr"              # لسه جوه الدقيقتين
+    assert core.due_prayer(dec, at(2026, 12, 19, 14, 40)) is None                  # الجهاز صحي متأخر ← من غير أذان
+    assert core.due_prayer(dec, at(2026, 12, 19, 14, 36)) is None
+    sunrise = dec["days"]["2026-12-19"]["Sunrise"]
+    h, m = map(int, sunrise.split(":"))
+    assert core.due_prayer(dec, at(2026, 12, 19, h, m)) is None                     # الشروق مالوش أذان

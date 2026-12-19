@@ -164,6 +164,19 @@ def next_prayer(data: dict, now: dt.datetime):
     return None
 
 
+def due_prayer(data: dict, now: dt.datetime, window: int = 120):
+    """(المفتاح، الوقت) لو صلاة من الخمسة دخل وقتها في آخر window ثانية — عشان الأذان.
+
+    الشباك ده عشان لو الجهاز كان نايم ساعة وصحي، مايأذنش متأخر.
+    """
+    tz = ZoneInfo(data.get("timezone") or "Africa/Cairo")
+    local = now.astimezone(tz)
+    for key, when in prayer_moments(data, local.date()):
+        if key in FIVE and dt.timedelta(0) <= local - when < dt.timedelta(seconds=window):
+            return key, when
+    return None
+
+
 def city_now(data: dict | None) -> dt.datetime:
     tz = ZoneInfo((data or {}).get("timezone") or "Africa/Cairo")
     return dt.datetime.now(tz)

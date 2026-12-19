@@ -4,6 +4,8 @@
 
 **برنامج ديسكتوب صغير بالعربي: مواعيد الصلاة لمحافظتك، والصلاة الجاية، والوقت الباقي عليها بالثانية.**
 
+> **للكمبيوتر بس — ويندوز 10 و 11.** مش تطبيق موبايل.
+
 <p align="center"><img src="docs/screenshot.png" width="330" alt="البرنامج"> <img src="docs/adhan.png" width="330" alt="وقت الأذان"></p>
 
 ## بيعمل إيه
@@ -56,4 +58,4 @@ CC0 (ملكية عامة). اتحوّل لـ MP3 بـ `tools/make_adhan.py`.
 
 ---
 
-**English:** a small Arabic desktop app (PySide6) for prayer times. It shows the five prayers plus sunrise in 12-hour format, the Gregorian and Hijri date, and the next prayer with a live countdown. It covers Egypt's 27 governorates by coordinates, plus any other city by name (it shows the resolved timezone). It remembers your city, caches two months so it works offline without crashing, and handles daylight saving and the city's own timezone. It plays the adhan at each prayer (CC0 recording, or your own MP3/WAV) through Windows MCI with no extra libraries, can start with Windows in the system tray, and runs as a single instance. Times come from the Aladhan API, Egyptian General Authority of Survey method. 33 offline tests.
+**English:** a small Arabic desktop app (PySide6) for prayer times — **Windows PC only (Windows 10/11), not a mobile app**. It shows the five prayers plus sunrise in 12-hour format, the Gregorian and Hijri date, and the next prayer with a live countdown. It covers Egypt's 27 governorates by coordinates, plus any other city by name (it shows the resolved timezone). It remembers your city, caches two months so it works offline without crashing, and handles daylight saving and the city's own timezone. It plays the adhan at each prayer (CC0 recording, or your own MP3/WAV) through Windows MCI with no extra libraries, can start with Windows in the system tray, and runs as a single instance. Times come from the Aladhan API, Egyptian General Authority of Survey method. 33 offline tests.
